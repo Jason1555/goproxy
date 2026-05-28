@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"goproxy/internal/usecases"
+	_ "goproxy/internal/domain"
 )
 
 type RateLimitHandler struct {

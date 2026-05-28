@@ -1,0 +1,1225 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Reverse proxy service",
+        "title": "Proxy Service API",
+        "contact": {},
+        "version": "1.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/proxy",
+    "paths": {
+        "/cache": {
+            "delete": {
+                "description": "Clears all cache entries",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cache"
+                ],
+                "summary": "Clear cache",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.SuccessResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cache/invalidate": {
+            "post": {
+                "description": "Invalidates cache entries by key, prefix, tag, or all",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cache"
+                ],
+                "summary": "Invalidate cache entries",
+                "parameters": [
+                    {
+                        "description": "Invalidation request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.InvalidationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.InvalidationResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cache/stats": {
+            "get": {
+                "description": "Returns cache metrics and usage statistics",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cache"
+                ],
+                "summary": "Get cache statistics",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.CacheStats"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ip_access/allowlists": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Get allow list",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Add to allow list",
+                "parameters": [
+                    {
+                        "description": "request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.AddIPRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ip_access/check": {
+            "get": {
+                "description": "Validate IP against allow/deny/grey lists",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Check IP access",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "IP address",
+                        "name": "ip",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.IPCheckResult"
+                        }
+                    },
+                    "202": {
+                        "description": "Accepted",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.IPCheckResult"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ip_access/denylists": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Get deny list",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Add to deny list",
+                "parameters": [
+                    {
+                        "description": "request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.AddIPRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ip_access/greylists": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Get grey list",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Add to grey list",
+                "parameters": [
+                    {
+                        "description": "request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.AddIPRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ip_access/policy": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Get IP policy",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.IPAccessPolicy"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ip_access/policy/reload": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Reload policy",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.SuccessResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ip_access/stats": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Get stats",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.IPFilterStats"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ip_access/{id}": {
+            "delete": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ip-filter"
+                ],
+                "summary": "Remove entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "entry id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.SuccessResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/metrics": {
+            "get": {
+                "description": "Возвращает snapshot мониторинга",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Monitoring"
+                ],
+                "summary": "Получить все метрики",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.MetricsSnapshot"
+                        }
+                    },
+                    "405": {
+                        "description": "Method Not Allowed",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/metrics/health": {
+            "get": {
+                "description": "Возвращает health-check сервиса",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Monitoring"
+                ],
+                "summary": "Проверка состояния сервиса",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.HealthResponse"
+                        }
+                    },
+                    "405": {
+                        "description": "Method Not Allowed",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/metrics/upstreams": {
+            "get": {
+                "description": "Возвращает список upstream-серверов и их состояние",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Monitoring"
+                ],
+                "summary": "Получить upstream-сервера",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/internal_delivery_http.Upstream"
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method Not Allowed",
+                        "schema": {
+                            "$ref": "#/definitions/internal_delivery_http.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/rate-limit/connection/add": {
+            "post": {
+                "description": "Increases active connection counter with rate limit check",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "rate-limit"
+                ],
+                "summary": "Add active connection for IP",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Client IP",
+                        "name": "ip",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "boolean"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "connection limit exceeded",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/rate-limit/connection/remove": {
+            "post": {
+                "description": "Decreases active connection counter",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "rate-limit"
+                ],
+                "summary": "Remove active connection for IP",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Client IP",
+                        "name": "ip",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/rate-limit/metrics": {
+            "get": {
+                "description": "Returns aggregated rate limit statistics",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "rate-limit"
+                ],
+                "summary": "Get rate limit metrics",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.RateLimitMetrics"
+                        }
+                    }
+                }
+            }
+        },
+        "/rate-limit/reset": {
+            "delete": {
+                "description": "Deletes rate limit state (clears counters)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "rate-limit"
+                ],
+                "summary": "Reset rate limit state for IP",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Client IP",
+                        "name": "ip",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "missing ip",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/rate-limit/status": {
+            "get": {
+                "description": "Returns current token bucket status for given IP",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "rate-limit"
+                ],
+                "summary": "Get rate limit status for IP",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Client IP",
+                        "name": "ip",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/goproxy_internal_domain.RateLimitStatus"
+                        }
+                    },
+                    "400": {
+                        "description": "missing ip",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "not found",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/rate-limit/violators": {
+            "get": {
+                "description": "Returns IPs sorted by number of violations",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "rate-limit"
+                ],
+                "summary": "Get top rate limit violators",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "max results (default 10)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/goproxy_internal_domain.RateLimitViolator"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "goproxy_internal_domain.CacheStats": {
+            "type": "object",
+            "properties": {
+                "hits": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "keys": {
+                    "type": "integer"
+                },
+                "maxSize": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "misses": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "size": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "utilization": {
+                    "type": "number",
+                    "format": "float64"
+                }
+            }
+        },
+        "goproxy_internal_domain.IPAccessPolicy": {
+            "type": "object",
+            "properties": {
+                "allow_list": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                    }
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "default_policy": {
+                    "type": "string"
+                },
+                "deny_list": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                    }
+                },
+                "grey_list": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/goproxy_internal_domain.IPEntry"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
+        "goproxy_internal_domain.IPCheckResult": {
+            "type": "object",
+            "properties": {
+                "checked_at": {
+                    "type": "string"
+                },
+                "ip": {
+                    "type": "string"
+                },
+                "is_allowed": {
+                    "type": "boolean"
+                },
+                "list_type": {
+                    "$ref": "#/definitions/goproxy_internal_domain.IPListType"
+                },
+                "matched_rule": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                }
+            }
+        },
+        "goproxy_internal_domain.IPEntry": {
+            "type": "object",
+            "properties": {
+                "comment": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "type": {
+                    "$ref": "#/definitions/goproxy_internal_domain.IPListType"
+                },
+                "value": {
+                    "description": "IP or CIDR",
+                    "type": "string"
+                }
+            }
+        },
+        "goproxy_internal_domain.IPFilterStats": {
+            "type": "object",
+            "properties": {
+                "allowListSize": {
+                    "type": "integer"
+                },
+                "allowedRequests": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "cacheHits": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "cacheMisses": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "deniedRequests": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "denyListSize": {
+                    "type": "integer"
+                },
+                "greyListRequests": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "greyListSize": {
+                    "type": "integer"
+                },
+                "lastUpdated": {
+                    "type": "string"
+                },
+                "totalChecks": {
+                    "type": "integer",
+                    "format": "int64"
+                }
+            }
+        },
+        "goproxy_internal_domain.IPListType": {
+            "type": "string",
+            "enum": [
+                "allow",
+                "deny",
+                "grey"
+            ],
+            "x-enum-varnames": [
+                "AllowList",
+                "DenyList",
+                "GreyList"
+            ]
+        },
+        "goproxy_internal_domain.InvalidationRequest": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "$ref": "#/definitions/goproxy_internal_domain.InvalidationType"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "goproxy_internal_domain.InvalidationType": {
+            "type": "string",
+            "enum": [
+                "key",
+                "prefix",
+                "tag",
+                "all"
+            ],
+            "x-enum-varnames": [
+                "InvalidateByKey",
+                "InvalidateByPrefix",
+                "InvalidateByTag",
+                "InvalidateAll"
+            ]
+        },
+        "goproxy_internal_domain.RateLimitMetrics": {
+            "type": "object",
+            "properties": {
+                "averageRequestsPerClient": {
+                    "type": "number",
+                    "format": "float64"
+                },
+                "bandwidthLimited": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "connectionLimited": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "limitedRequests": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "topViolators": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/goproxy_internal_domain.RateLimitViolator"
+                    }
+                },
+                "totalRequests": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "uniqueClients": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "violationsLastHour": {
+                    "type": "integer",
+                    "format": "int64"
+                }
+            }
+        },
+        "goproxy_internal_domain.RateLimitStatus": {
+            "type": "object",
+            "properties": {
+                "activeConnections": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "downloadRemaining": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "ip": {
+                    "type": "string"
+                },
+                "isLimited": {
+                    "type": "boolean"
+                },
+                "key": {
+                    "description": "IP или subnet",
+                    "type": "string"
+                },
+                "limitResetAt": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "newConnectionsRemaining": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "retryAfter": {
+                    "description": "когда примерно восстановится лимит",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/time.Duration"
+                        }
+                    ]
+                },
+                "rpdremaining": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "rphremaining": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "rpmremaining": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "rpsremaining": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "subnet": {
+                    "type": "string"
+                },
+                "totalBytesRemaining": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "uploadRemaining": {
+                    "type": "integer",
+                    "format": "int64"
+                }
+            }
+        },
+        "goproxy_internal_domain.RateLimitViolator": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "description": "IP или subnet",
+                    "type": "string"
+                },
+                "lastViolation": {
+                    "type": "string"
+                },
+                "violations": {
+                    "type": "integer",
+                    "format": "int64"
+                }
+            }
+        },
+        "internal_delivery_http.AddIPRequest": {
+            "type": "object",
+            "properties": {
+                "comment": {
+                    "type": "string",
+                    "example": "office subnet"
+                },
+                "pattern": {
+                    "type": "string",
+                    "example": "192.168.1.0/24"
+                }
+            }
+        },
+        "internal_delivery_http.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "internal server error"
+                }
+            }
+        },
+        "internal_delivery_http.HealthResponse": {
+            "type": "object",
+            "properties": {
+                "started_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "uptime_seconds": {
+                    "type": "integer"
+                }
+            }
+        },
+        "internal_delivery_http.InvalidationResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "example": "cache invalidated successfully"
+                }
+            }
+        },
+        "internal_delivery_http.MetricsSnapshot": {
+            "type": "object",
+            "properties": {
+                "active_connections": {
+                    "type": "integer"
+                },
+                "started_at": {
+                    "type": "string"
+                },
+                "total_requests": {
+                    "type": "integer"
+                },
+                "upstreams": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_delivery_http.Upstream"
+                    }
+                },
+                "uptime_seconds": {
+                    "type": "integer"
+                }
+            }
+        },
+        "internal_delivery_http.SuccessResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "example": "operation completed successfully"
+                }
+            }
+        },
+        "internal_delivery_http.Upstream": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "failures": {
+                    "type": "integer"
+                },
+                "healthy": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "requests": {
+                    "type": "integer"
+                }
+            }
+        },
+        "time.Duration": {
+            "type": "integer",
+            "format": "int64",
+            "enum": [
+                -9223372036854775808,
+                9223372036854775807,
+                1,
+                1000,
+                1000000,
+                1000000000,
+                60000000000,
+                3600000000000,
+                1,
+                1000,
+                1000000,
+                1000000000,
+                60000000000,
+                3600000000000
+            ],
+            "x-enum-varnames": [
+                "minDuration",
+                "maxDuration",
+                "Nanosecond",
+                "Microsecond",
+                "Millisecond",
+                "Second",
+                "Minute",
+                "Hour",
+                "Nanosecond",
+                "Microsecond",
+                "Millisecond",
+                "Second",
+                "Minute",
+                "Hour"
+            ]
+        }
+    }
+}
